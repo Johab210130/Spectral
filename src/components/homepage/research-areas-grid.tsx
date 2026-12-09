@@ -24,19 +24,24 @@ export function ResearchAreasGrid({ areas }: { areas: ResearchArea[] }) {
   };
 
   return (
-    <div className="mt-8 grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-200 sm:grid-cols-2 lg:grid-cols-4 dark:border-slate-800 dark:bg-slate-800">
+    <div className="mt-8 grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-200 sm:grid-cols-2 lg:grid-cols-12 dark:border-slate-800 dark:bg-slate-800">
       {areas.map((area, idx) => {
         const isOpen = Boolean(openIds[area.id]);
         const indexLabel = String(idx + 1).padStart(2, "0");
         const imgSrc =
           area.imageUrl || AREA_IMAGES[area.slug] || "/images/hyperspectral-cube.jpg";
 
+        const spanClass =
+          idx < 3
+            ? "lg:col-span-4"
+            : idx === 6
+              ? "sm:col-span-2 lg:col-span-3"
+              : "lg:col-span-3";
+
         return (
           <div
             key={area.id}
-            className={`group flex flex-col justify-between bg-white transition-colors duration-200 hover:bg-slate-50/80 dark:bg-slate-950 dark:hover:bg-slate-900/70 ${
-              idx < 2 ? "lg:col-span-2" : ""
-            }`}
+            className={`group flex flex-col justify-between bg-white transition-colors duration-200 hover:bg-slate-50/80 dark:bg-slate-950 dark:hover:bg-slate-900/70 ${spanClass}`}
           >
             <div>
               <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-slate-200/80 bg-slate-100 dark:border-slate-800 dark:bg-slate-900">

@@ -245,7 +245,15 @@ export default async function HomePage() {
                 </Link>
               </div>
 
-              <div className="mt-8 grid grid-cols-1 divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-white lg:grid-cols-3 lg:divide-x lg:divide-y-0 dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-950">
+              <div
+                className={`mt-8 grid grid-cols-1 divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-white lg:divide-x lg:divide-y-0 dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-950 ${
+                  featuredProjects.length === 1
+                    ? "lg:grid-cols-1"
+                    : featuredProjects.length === 2
+                      ? "lg:grid-cols-2"
+                      : "lg:grid-cols-3"
+                }`}
+              >
                 {featuredProjects.map((project) => (
                   <Link
                     key={project.id}
@@ -254,7 +262,7 @@ export default async function HomePage() {
                   >
                     <div>
                       {project.imageUrl && (
-                        <div className="relative mb-5 aspect-[16/9] w-full overflow-hidden rounded-md border border-slate-200/80 bg-slate-100 dark:border-slate-800 dark:bg-slate-900">
+                        <div className="relative mb-5 aspect-[16/10] w-full overflow-hidden rounded-md border border-slate-200/80 bg-slate-100 dark:border-slate-800 dark:bg-slate-900">
                           <Image
                             src={project.imageUrl}
                             alt={project.title}
