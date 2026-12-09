@@ -1,0 +1,9 @@
+import { getDataProvider } from "@/lib/data";
+import { newsSchema } from "@/lib/validation/schemas";
+import { createCollectionHandlers } from "@/lib/api/crud-handler";
+
+export const { GET, POST } = createCollectionHandlers(
+  () => getDataProvider().news,
+  newsSchema,
+  { slugField: "slug", publicFilter: (n) => n.published }
+);
