@@ -77,6 +77,7 @@ export interface Publication {
   year: number;
   type: PublicationType;
   venue: string;
+  quartile?: "Q1" | "Q2" | "Q3" | "Q4";
   volume?: string;
   issue?: string;
   pages?: string;

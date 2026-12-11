@@ -14,7 +14,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
               <div className="rounded-lg bg-white/95 p-1.5">
                 <Image
                   src="/logo/spectra-logo.png"
-                  alt="SPECTRA Lab Logo"
+                  alt="SPECTRAL Lab Logo"
                   width={120}
                   height={44}
                   unoptimized

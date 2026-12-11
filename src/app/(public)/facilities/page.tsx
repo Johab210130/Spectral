@@ -1,100 +1,167 @@
 import type { Metadata } from "next";
-import { Cpu, Camera, Microscope, Radio, Layers, FlaskConical } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { FadeIn } from "@/components/ui/motion";
+import { HyperspectralCubeDomainVisual } from "@/components/homepage/domain-visuals";
+import {
+  FacilitiesClient,
+  type EquipmentItem,
+} from "@/components/facilities/facilities-client";
 
 export const metadata: Metadata = {
   title: "Facilities",
   description:
-    "Laboratory facilities, imaging systems, spectroscopy instruments, and GPU computing workstations at SPECTRA Lab.",
+    "Laboratory facilities, imaging systems, spectroscopy instruments, and GPU computing workstations at SPECTRAL Lab.",
 };
 
-const FACILITIES = [
+const EQUIPMENT: EquipmentItem[] = [
   {
-    title: "Hyperspectral Imaging Cameras",
-    category: "Spectral Acquisition",
+    id: "specim-iq",
+    name: "SPECIM IQ Hyperspectral Imaging Camera",
+    category: "Hyperspectral Imaging Systems",
+    imageUrl: "/images/facilities/specim-iq.jpg",
     description:
-      "[PLACEHOLDER] VNIR/SWIR hyperspectral imaging systems for capturing spatial-spectral data cubes across visible and near-infrared wavelengths.",
-    icon: Camera,
+      "A portable hyperspectral imaging system for acquiring SPECTRAL Lab information across multiple wavelength bands, supporting research in material characterization, agricultural analysis, and SPECTRAL Lab imaging.",
+    applications: [
+      "Hyperspectral Imaging & SPECTRAL Lab Analysis",
+      "Agricultural Monitoring",
+      "Material Characterization",
+    ],
+    details:
+      "Portable handheld hyperspectral imaging system used to capture spatial-SPECTRAL Lab data cubes for plant phenotyping, agricultural quality assessment, and SPECTRAL Lab reconstruction research.",
   },
   {
-    title: "Spectroradiometers",
-    category: "Optical Spectroscopy",
+    id: "uav-multispectral",
+    name: "Drone-mounted Multispectral Imaging System",
+    category: "Multispectral Imaging Systems",
+    imageUrl: "/images/facilities/uav-multispectral.jpg",
     description:
-      "[PLACEHOLDER] High-resolution point spectroradiometers for field and laboratory reflectance calibration and ground-truth spectral measurements.",
-    icon: Radio,
+      "An aerial imaging platform for collecting multispectral data to support agricultural monitoring, vegetation analysis, remote sensing, and precision agriculture research.",
+    applications: [
+      "Agricultural Monitoring",
+      "Precision Agriculture",
+      "Aerial Remote Sensing",
+    ],
+    details:
+      "Autonomous UAV platform equipped with a downward-facing multispectral imaging payload for systematic crop surveying and vegetation condition mapping.",
   },
   {
-    title: "Near-Infrared (NIR) Spectroscopy Systems",
-    category: "Chemical & Material Sensing",
+    id: "spectrophotometer",
+    name: "Spectrophotometer",
+    category: "Spectroscopic Instruments",
+    imageUrl: "/images/facilities/spectrophotometer.jpg",
     description:
-      "[PLACEHOLDER] Non-destructive NIR spectroscopic analysis setups for agricultural, food quality, and biological sample characterization.",
-    icon: Microscope,
+      "An analytical instrument for measuring optical properties and SPECTRAL Lab responses of samples, supporting spectroscopic characterization and scientific investigations.",
+    applications: [
+      "Spectroscopic Feature Selection",
+      "Optical Characterization",
+      "Reference Calibration",
+    ],
+    details:
+      "Laboratory analytical instrument used for measuring optical reflectance, transmittance, and absorbance spectra across controlled sample preparations.",
   },
   {
-    title: "Multispectral & RGB Imaging Systems",
-    category: "Multimodal Vision",
+    id: "digital-brix-meter",
+    name: "Digital Brix Meter",
+    category: "Measurement Instruments",
+    imageUrl: "/images/facilities/brix-meter.jpg",
     description:
-      "[PLACEHOLDER] Synchronized multispectral and high-resolution RGB camera rigs for multimodal computer vision and UAV/field phenotyping.",
-    icon: Layers,
+      "A measurement instrument for estimating soluble solids concentration in liquid samples, supporting fruit quality assessment and agricultural food research.",
+    applications: [
+      "Fruit Quality Assessment",
+      "Agricultural Food Research",
+      "Ground-Truth Validation",
+    ],
+    details:
+      "Digital refractometer used to obtain ground-truth soluble solids (°Brix) measurements for non-destructive fruit quality and spectroscopic correlation studies.",
   },
   {
-    title: "GPU Computing Workstations",
-    category: "AI & Scientific Computing",
+    id: "gpu-workstation",
+    name: "GPU Workstation",
+    category: "Computational Infrastructure",
+    imageUrl: "/images/facilities/gpu-workstation.jpg",
     description:
-      "[PLACEHOLDER] Dedicated multi-GPU workstations and compute nodes for training deep learning, hyperspectral reconstruction, and explainable AI models.",
-    icon: Cpu,
+      "High-performance computational infrastructure supporting deep learning, hyperspectral image processing, neural network training, scientific visualization, and large-scale data analysis.",
+    applications: [
+      "Deep Learning & Image Reconstruction",
+      "Explainable Artificial Intelligence",
+      "Scientific Computing & Visualization",
+    ],
+    details:
+      "Dedicated GPU-accelerated workstation supporting neural network training, hyperspectral data cube processing, and explainable AI model evaluation.",
   },
-  {
-    title: "Sample Preparation & Calibration Lab",
-    category: "Experimental Setup",
-    description:
-      "[PLACEHOLDER] Controlled illumination chambers, white/dark reference targets, and sample preparation instruments for reproducible experiments.",
-    icon: FlaskConical,
-  },
+];
+
+const RESEARCH_APPLICATIONS = [
+  "Hyperspectral Imaging and SPECTRAL Lab Analysis",
+  "Agricultural Monitoring",
+  "Fruit Quality Assessment",
+  "Spectroscopic Feature Selection",
+  "Deep Learning and Image Reconstruction",
+  "Explainable Artificial Intelligence",
+  "Scientific Computing and Visualization",
 ];
 
 export default function FacilitiesPage() {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="border-b border-slate-200 pb-8 dark:border-slate-800">
-        <Badge variant="sky">Infrastructure</Badge>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-          Laboratory Facilities & Equipment
-        </h1>
-        <p className="mt-2 max-w-3xl text-sm text-slate-600 dark:text-slate-400">
-          Imaging hardware, spectroscopy instruments, and high-performance computing resources supporting research at SPECTRA Lab. (Specific model inventories will be updated by the lab administrator.)
-        </p>
-      </div>
-
-      <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {FACILITIES.map((item) => {
-          const Icon = item.icon;
-          return (
-            <Card
-              key={item.title}
-              className="group transition-all duration-300 hover:-translate-y-1 hover:border-sky-500/60 hover:shadow-md"
-            >
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-400">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <Badge variant="outline">{item.category}</Badge>
+    <div>
+      {/* 1. Immersive Hero Section */}
+      <section className="border-b border-slate-200 bg-white py-8 dark:border-slate-800 dark:bg-slate-950">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid items-center gap-10 rounded-xl border border-slate-800 bg-[#0B1220] px-6 py-12 text-white sm:px-10 lg:grid-cols-12 lg:py-16">
+            <div className="lg:col-span-7">
+              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-sky-400">
+                SPECTRAL Lab · Infrastructure
+              </p>
+              <h1 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
+                Research Facilities &amp; Infrastructure
+              </h1>
+              <p className="mt-4 max-w-2xl text-base font-medium leading-relaxed text-sky-100/90 sm:text-lg">
+                Advanced Scientific Instrumentation and Computational Resources for Intelligent Research.
+              </p>
+            </div>
+            <div className="lg:col-span-5">
+              <div className="overflow-hidden rounded-lg border border-slate-800 bg-[#060d1a] shadow-lg">
+                <div className="aspect-[16/10] w-full">
+                  <HyperspectralCubeDomainVisual />
                 </div>
-                <CardTitle className="mt-4 text-lg group-hover:text-sky-700 dark:group-hover:text-sky-400">
-                  {item.title}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                  {item.description}
-                </p>
-              </CardContent>
-            </Card>
-          );
-        })}
-      </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Statistics, Category Filters & Equipment Cards */}
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <FacilitiesClient equipment={EQUIPMENT} />
+      </section>
+
+      {/* 3. Supported Research Applications */}
+      <section className="border-t border-slate-200 bg-slate-50/70 py-14 dark:border-slate-800 dark:bg-slate-900/30">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <FadeIn>
+            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-400">
+              Capabilities
+            </p>
+            <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+              Supported Research Applications
+            </h2>
+            <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {RESEARCH_APPLICATIONS.map((app, idx) => (
+                <div
+                  key={app}
+                  className="rounded-lg border border-slate-200/90 bg-white p-4 dark:border-slate-800 dark:bg-slate-950"
+                >
+                  <span className="font-mono text-xs font-bold text-sky-700 dark:text-sky-400">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                  <p className="mt-1.5 text-sm font-medium text-slate-800 dark:text-slate-200">
+                    {app}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </FadeIn>
+        </div>
+      </section>
     </div>
   );
 }

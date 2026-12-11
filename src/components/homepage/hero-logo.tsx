@@ -18,7 +18,7 @@ export function HeroLogo() {
       {/* Base invisible image to preserve exact intrinsic dimensions */}
       <Image
         src="/logo/spectra-logo.png"
-        alt="SPECTRA Lab Scientific Logo"
+        alt="SPECTRAL Lab Scientific Logo"
         width={720}
         height={300}
         unoptimized
@@ -26,7 +26,7 @@ export function HeroLogo() {
         priority
       />
 
-      {/* Top spectral arc (steady) */}
+      {/* Top SPECTRAL Lab arc (steady) */}
       <div
         aria-hidden="true"
         style={{ clipPath: "inset(0 0 72% 0)" }}
@@ -60,7 +60,7 @@ export function HeroLogo() {
         />
       </div>
 
-      {/* Only the SPECTRAL letters separated & transitioned one by one */}
+      {/* Only the SPECTRAL Lab letters separated & transitioned one by one */}
       {Array.from({ length: SLICES }).map((_, idx) => {
         const leftPct = (idx / SLICES) * 100;
         const rightPct = 100 - ((idx + 1) / SLICES) * 100;

@@ -57,7 +57,7 @@ export function ApplicationForm({
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       {status === "success" && (
         <div className="rounded-md border border-sky-200 bg-sky-50 p-3 text-sm text-sky-800 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-200">
-          Your application has been submitted. Thank you for your interest in SPECTRA Lab.
+          Your application has been submitted. Thank you for your interest in SPECTRAL Lab.
         </div>
       )}
       {status === "error" && (

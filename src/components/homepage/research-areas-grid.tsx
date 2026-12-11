@@ -1,19 +1,27 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Minus, Plus } from "lucide-react";
 import type { ResearchArea } from "@/types";
+import {
+  AiMlNetworkVisual,
+  ComputerVisionLeafVisual,
+  HyperspectralCubeDomainVisual,
+  RemoteSensingSatelliteVisual,
+  SpectroscopyPrismVisual,
+} from "@/components/homepage/domain-visuals";
+import { XaiLeafVisual } from "@/components/homepage/xai-leaf-visual";
+import { UavAgriVisual } from "@/components/homepage/uav-agri-visual";
 
-const AREA_IMAGES: Record<string, string> = {
-  "hyperspectral-imaging": "/images/hyperspectral-cube.jpg",
-  "spectroscopic-perception": "/images/spectroscopy.jpg",
-  "computer-vision": "/images/computer-vision.jpg",
-  "artificial-intelligence-and-machine-learning": "/images/ai-ml.jpg",
-  "explainable-ai": "/images/xai-spectral.jpg",
-  "remote-sensing": "/images/remote-sensing.jpg",
-  "agricultural-and-environmental-applications": "/images/agri-sensing.jpg",
+const DOMAIN_VISUALS: Record<string, React.ComponentType> = {
+  "hyperspectral-imaging": HyperspectralCubeDomainVisual,
+  "spectroscopic-perception": SpectroscopyPrismVisual,
+  "computer-vision": ComputerVisionLeafVisual,
+  "artificial-intelligence-and-machine-learning": AiMlNetworkVisual,
+  "explainable-ai": XaiLeafVisual,
+  "remote-sensing": RemoteSensingSatelliteVisual,
+  "agricultural-and-environmental-applications": UavAgriVisual,
 };
 
 export function ResearchAreasGrid({ areas }: { areas: ResearchArea[] }) {
@@ -23,36 +31,25 @@ export function ResearchAreasGrid({ areas }: { areas: ResearchArea[] }) {
     setOpenIds((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
+  const visibleAreas = areas.filter((a) => a.slug !== "remote-sensing");
+
   return (
-    <div className="mt-8 grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-200 sm:grid-cols-2 lg:grid-cols-12 dark:border-slate-800 dark:bg-slate-800">
-      {areas.map((area, idx) => {
+    <div className="mt-8 grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-200 sm:grid-cols-2 lg:grid-cols-3 dark:border-slate-800 dark:bg-slate-800">
+      {visibleAreas.map((area, idx) => {
         const isOpen = Boolean(openIds[area.id]);
         const indexLabel = String(idx + 1).padStart(2, "0");
-        const imgSrc =
-          area.imageUrl || AREA_IMAGES[area.slug] || "/images/hyperspectral-cube.jpg";
-
-        const spanClass =
-          idx < 3
-            ? "lg:col-span-4"
-            : idx === 6
-              ? "sm:col-span-2 lg:col-span-3"
-              : "lg:col-span-3";
+        const Visual =
+          DOMAIN_VISUALS[area.slug] || HyperspectralCubeDomainVisual;
 
         return (
           <div
             key={area.id}
-            className={`group flex flex-col justify-between bg-white transition-colors duration-200 hover:bg-slate-50/80 dark:bg-slate-950 dark:hover:bg-slate-900/70 ${spanClass}`}
+            className="group flex flex-col justify-between bg-white transition-colors duration-200 hover:bg-slate-50/80 dark:bg-slate-950 dark:hover:bg-slate-900/70"
           >
             <div>
-              <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-slate-200/80 bg-slate-100 dark:border-slate-800 dark:bg-slate-900">
-                <Image
-                  src={imgSrc}
-                  alt={area.title}
-                  fill
-                  unoptimized
-                  className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
-                />
-                <span className="absolute left-3 top-3 rounded bg-slate-950/75 px-2 py-0.5 font-mono text-[11px] font-medium text-white backdrop-blur-sm">
+              <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-slate-200/80 bg-[#060d1a] dark:border-slate-800">
+                <Visual />
+                <span className="pointer-events-none absolute left-3 top-3 rounded bg-slate-950/80 px-2 py-0.5 font-mono text-[11px] font-medium text-white backdrop-blur-sm">
                   {indexLabel}
                 </span>
               </div>

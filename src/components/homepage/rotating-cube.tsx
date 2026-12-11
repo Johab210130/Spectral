@@ -43,75 +43,71 @@ const CUBE_FACES: [number, number, number, number][] = [
 interface SpectralBandDef {
   id: string;
   label: string;
-  y: number; // vertical position inside cube (-1 top to +1 bottom)
-  xMin: number;
-  xMax: number;
-  zMin: number;
-  zMax: number;
+  targetY: number;
   stroke: string;
-  palette: string[];
+  fill: string;
 }
 
+// 6 illustrative wavelength layers stacked from bottom (Blue) to top (NIR 950 nm)
 const BAND_PLANES: SpectralBandDef[] = [
   {
-    id: "base",
-    label: "BASE IMAGE",
-    y: 0.88,
-    xMin: -0.9,
-    xMax: 0.9,
-    zMin: -0.9,
-    zMax: 0.9,
-    stroke: "#34d399",
-    palette: ["#15803d", "#22c55e", "#166534", "#4ade80"],
+    id: "blue-450",
+    label: "Blue · 450 nm",
+    targetY: 0.54,
+    stroke: "#3b82f6",
+    fill: "#2563eb",
   },
   {
-    id: "nir",
-    label: "NIR BAND",
-    y: 0.36,
-    xMin: -0.84,
-    xMax: 0.12,
-    zMin: -0.1,
-    zMax: 0.84,
-    stroke: "#e879f9",
-    palette: ["#a21caf", "#e879f9", "#c026d3", "#f0abfc"],
+    id: "green-550",
+    label: "Green · 550 nm",
+    targetY: 0.36,
+    stroke: "#22c55e",
+    fill: "#16a34a",
   },
   {
-    id: "red-edge",
-    label: "RED EDGE BAND",
-    y: 0.08,
-    xMin: -0.35,
-    xMax: 0.65,
-    zMin: -0.45,
-    zMax: 0.55,
-    stroke: "#22d3ee",
-    palette: ["#0284c7", "#06b6d4", "#22d3ee", "#0ea5e9"],
+    id: "red-660",
+    label: "Red · 660 nm",
+    targetY: 0.18,
+    stroke: "#ef4444",
+    fill: "#dc2626",
   },
   {
-    id: "thermal",
-    label: "THERMAL BAND",
-    y: -0.24,
-    xMin: -0.05,
-    xMax: 0.86,
-    zMin: -0.82,
-    zMax: 0.15,
-    stroke: "#fb923c",
-    palette: ["#ea580c", "#f97316", "#dc2626", "#fbbf24"],
+    id: "red-edge-720",
+    label: "Red Edge · 720 nm",
+    targetY: 0.0,
+    stroke: "#06b6d4",
+    fill: "#0891b2",
   },
   {
-    id: "swir",
-    label: "SWIR BAND",
-    y: -0.58,
-    xMin: -0.62,
-    xMax: 0.58,
-    zMin: -0.62,
-    zMax: 0.58,
-    stroke: "#facc15",
-    palette: ["#eab308", "#f59e0b", "#a855f7", "#fde047"],
+    id: "nir-850",
+    label: "NIR · 850 nm",
+    targetY: -0.18,
+    stroke: "#a855f7",
+    fill: "#9333ea",
+  },
+  {
+    id: "nir-950",
+    label: "NIR · 950 nm",
+    targetY: -0.36,
+    stroke: "#ec4899",
+    fill: "#db2777",
   },
 ];
 
+function clamp01(v: number): number {
+  return Math.max(0, Math.min(1, v));
+}
+
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = clamp01((x - edge0) / (edge1 - edge0));
+  return t * t * (3 - 2 * t);
+}
+
+function r2(n: number): number {
+  return Math.round(n * 100) / 100;
+}
+
 function rotate3D(v: Vec3, ax: number, ay: number): Vec3 {
-  // Yaw (Y-axis) then Pitch (X-axis) for natural turntable feel
   const cosY = Math.cos(ay);
   const sinY = Math.sin(ay);
   const x1 = v.x * cosY + v.z * sinY;
@@ -125,11 +121,11 @@ function rotate3D(v: Vec3, ax: number, ay: number): Vec3 {
   return { x: x1, y: y2, z: z2 };
 }
 
-function projectPt(v: Vec3, cx = 230, cy = 240, scale = 104, dist = 5.2): Pt2 {
+function projectPt(v: Vec3, cx = 230, cy = 235, scale = 104, dist = 5.2): Pt2 {
   const f = dist / (dist - v.z);
   return {
-    x: Math.round((cx + v.x * scale * f) * 100) / 100,
-    y: Math.round((cy + v.y * scale * f) * 100) / 100,
+    x: r2(cx + v.x * scale * f),
+    y: r2(cy + v.y * scale * f),
   };
 }
 
@@ -137,37 +133,14 @@ function toPointsStr(pts: Pt2[]): string {
   return pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
 }
 
-function bilerpQuad(
-  xMin: number,
-  xMax: number,
-  zMin: number,
-  zMax: number,
-  y: number,
-  u0: number,
-  u1: number,
-  v0: number,
-  v1: number
-): Vec3[] {
-  const x0 = xMin + (xMax - xMin) * u0;
-  const x1 = xMin + (xMax - xMin) * u1;
-  const z0 = zMin + (zMax - zMin) * v0;
-  const z1 = zMin + (zMax - zMin) * v1;
-  return [
-    { x: x0, y, z: z0 },
-    { x: x1, y, z: z0 },
-    { x: x1, y, z: z1 },
-    { x: x0, y, z: z1 },
-  ];
-}
-
 export function RotatingCube() {
   const [state, setState] = React.useState({
     ax: -0.44,
     ay: 0.62,
-    t: 0,
+    t: 0.78, // Start at formed state on SSR / reduced motion
   });
   const hoveredRef = React.useRef(false);
-  const pointerTarget = React.useRef({ ax: -0.44, speedY: 0.006 });
+  const pointerTarget = React.useRef({ ax: -0.44, speedY: 0.005 });
 
   React.useEffect(() => {
     const reduced =
@@ -180,7 +153,7 @@ export function RotatingCube() {
       setState((prev) => ({
         ax: prev.ax + (pointerTarget.current.ax - prev.ax) * 0.06,
         ay: prev.ay + pointerTarget.current.speedY,
-        t: prev.t + 0.032,
+        t: prev.t + 0.0032,
       }));
       rafId = requestAnimationFrame(tick);
     };
@@ -195,197 +168,223 @@ export function RotatingCube() {
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
     pointerTarget.current = {
       ax: -0.44 + ny * 0.45,
-      speedY: nx * 0.025,
+      speedY: nx * 0.022,
     };
   };
 
   const { ax, ay, t } = state;
+  // Seamless 0..1 animation cycle
+  const cycle = t % 1;
 
-  // Transform cube vertices
+  // Step 1 (0.00-0.18): Camera init & optical glow
+  // Step 2 (0.18-0.34): Image capturing & scan sweep
+  // Step 3 (0.34-0.66): SPECTRAL Lab band extraction & display, then fade out
+  // Step 4 (0.68-0.94): SPECTRAL Lab reflectance curve only (layers gone)
+  // Fade out (0.94-1.00) for seamless loop
+  const loopFade = cycle > 0.94 ? 1 - smoothstep(0.94, 1.0, cycle) : 1;
+  const beamIntensity =
+    cycle < 0.38
+      ? smoothstep(0.02, 0.12, cycle) * (1 - smoothstep(0.32, 0.38, cycle))
+      : 0;
+  const scanProgress =
+    cycle >= 0.18 && cycle <= 0.34 ? smoothstep(0.18, 0.34, cycle) : 0;
+  const shutterPulse =
+    cycle >= 0.18 && cycle <= 0.26 ? Math.sin(((cycle - 0.18) / 0.08) * Math.PI) : 0;
+  const bandsFadeOut = cycle >= 0.6 ? 1 - smoothstep(0.6, 0.68, cycle) : 1;
+
+  // Transform outer cube vertices
   const tVerts = CUBE_VERTS.map((v) => rotate3D(v, ax, ay));
   const pVerts = tVerts.map((v) => projectPt(v));
 
-  // Cube edges depth-sorted
   const edges = CUBE_EDGES.map(([a, b]) => ({
     a: pVerts[a],
     b: pVerts[b],
     avgZ: (tVerts[a].z + tVerts[b].z) / 2,
   })).sort((e1, e2) => e1.avgZ - e2.avgZ);
 
-  // Cube faces subtle translucent glass
   const glassFaces = CUBE_FACES.map((indices) => {
     const avgZ = indices.reduce((s, i) => s + tVerts[i].z, 0) / 4;
     const pts = toPointsStr(indices.map((i) => pVerts[i]));
     return { avgZ, pts };
   }).sort((f1, f2) => f1.avgZ - f2.avgZ);
 
-  // Drone 3D flight path hovering & flying gracefully on top of the cube
-  const droneCenter: Vec3 = {
-    x: 0.48 * Math.cos(t * 0.85),
-    y: -1.16 + 0.06 * Math.sin(t * 2.1),
-    z: 0.48 * Math.sin(t * 0.85),
-  };
+  // --- SPECIM IQ Hyperspectral Camera (positioned INSIDE upper cube) ---
+  const camY = -0.68 + 0.012 * Math.sin(t * Math.PI * 2);
+  const projCam = (lx: number, ly: number, lz: number) =>
+    projectPt(rotate3D({ x: lx, y: camY + ly, z: lz }, ax, ay));
 
-  // Drone local orientation gently banks into its flight path
-  const bankX = 0.08 * Math.sin(t * 0.85);
-  const bankZ = -0.08 * Math.cos(t * 0.85);
-
-  const transformDronePt = (local: Vec3): Vec3 => {
-    // Apply slight bank
-    const bx = local.x * Math.cos(bankZ) - local.y * Math.sin(bankZ);
-    const by1 = local.x * Math.sin(bankZ) + local.y * Math.cos(bankZ);
-    const by = by1 * Math.cos(bankX) - local.z * Math.sin(bankX);
-    const bz = by1 * Math.sin(bankX) + local.z * Math.cos(bankX);
-
-    return rotate3D(
-      {
-        x: droneCenter.x + bx,
-        y: droneCenter.y + by,
-        z: droneCenter.z + bz,
-      },
-      ax,
-      ay
-    );
-  };
-
-  const tDroneCenter = transformDronePt({ x: 0, y: 0, z: 0 });
-  const pDroneCenter = projectPt(tDroneCenter);
-
-  // 4 quadcopter rotor positions
-  const rotorOffsets: Vec3[] = [
-    { x: -0.24, y: -0.02, z: -0.24 },
-    { x: 0.24, y: -0.02, z: -0.24 },
-    { x: 0.24, y: -0.02, z: 0.24 },
-    { x: -0.24, y: -0.02, z: 0.24 },
+  // Camera main body box (compact handheld SPECIM IQ silhouette)
+  const bw = 0.26;
+  const bh = 0.14;
+  const bd = 0.18;
+  const bodyVerts: Vec3[] = [
+    { x: -bw, y: -bh, z: -bd },
+    { x: bw, y: -bh, z: -bd },
+    { x: bw, y: bh, z: -bd },
+    { x: -bw, y: bh, z: -bd },
+    { x: -bw, y: -bh, z: bd },
+    { x: bw, y: -bh, z: bd },
+    { x: bw, y: bh, z: bd },
+    { x: -bw, y: bh, z: bd },
   ];
+  const tBody = bodyVerts.map((v) =>
+    rotate3D({ x: v.x, y: camY + v.y, z: v.z }, ax, ay)
+  );
+  const pBody = tBody.map((v) => projectPt(v));
+  const bodyFaces = CUBE_FACES.map((indices, idx) => ({
+    avgZ: indices.reduce((s, i) => s + tBody[i].z, 0) / 4,
+    pts: toPointsStr(indices.map((i) => pBody[i])),
+    shade: idx === 4 ? "#334155" : idx === 0 ? "#1e293b" : "#0f172a",
+  })).sort((a, b) => a.avgZ - b.avgZ);
 
-  const rotors = rotorOffsets.map((off, idx) => {
-    const tPos = transformDronePt(off);
-    const pPos = projectPt(tPos);
-    // Animated spinning propeller endpoints
-    const spin = t * 14 + idx * 1.1;
-    const b1 = projectPt(
-      transformDronePt({
-        x: off.x + 0.14 * Math.cos(spin),
-        y: off.y - 0.02,
-        z: off.z + 0.14 * Math.sin(spin),
-      })
-    );
-    const b2 = projectPt(
-      transformDronePt({
-        x: off.x - 0.14 * Math.cos(spin),
-        y: off.y - 0.02,
-        z: off.z - 0.14 * Math.sin(spin),
-      })
-    );
-    return { pPos, b1, b2, z: tPos.z };
-  });
+  // Downward-facing SPECIM IQ optical lens & blue glow ring
+  const lensCenter = projCam(0, bh + 0.06, 0);
+  const lensBase = projCam(0, bh, 0);
+  const statusLed = projCam(bw * 0.65, -bh * 0.2, bd + 0.01);
 
-  // Drone hyperspectral scanning beam projected down onto the base crop field
-  const scanTargetCorners: Vec3[] = [
-    { x: droneCenter.x - 0.42, y: 0.88, z: droneCenter.z - 0.42 },
-    { x: droneCenter.x + 0.42, y: 0.88, z: droneCenter.z - 0.42 },
-    { x: droneCenter.x + 0.42, y: 0.88, z: droneCenter.z + 0.42 },
-    { x: droneCenter.x - 0.42, y: 0.88, z: droneCenter.z + 0.42 },
-  ].map((v) => ({
-    x: Math.max(-0.88, Math.min(0.88, v.x)),
-    y: v.y,
-    z: Math.max(-0.88, Math.min(0.88, v.z)),
-  }));
+  // --- Wheat Leaf / Plant Sample at bottom of cube (y = 0.85) ---
+  const leafY = 0.85;
+  const leafOutline3D: Vec3[] = [
+    { x: -0.56, y: leafY, z: 0.06 },
+    { x: -0.32, y: leafY - 0.03, z: -0.14 },
+    { x: 0.0, y: leafY - 0.04, z: -0.16 },
+    { x: 0.34, y: leafY - 0.02, z: -0.09 },
+    { x: 0.58, y: leafY, z: 0.02 },
+    { x: 0.34, y: leafY, z: 0.14 },
+    { x: 0.0, y: leafY, z: 0.18 },
+    { x: -0.32, y: leafY, z: 0.15 },
+  ];
+  const pLeaf = leafOutline3D.map((v) => projectPt(rotate3D(v, ax, ay)));
+  const leafMidrib = [
+    { x: -0.54, y: leafY, z: 0.06 },
+    { x: 0.0, y: leafY - 0.02, z: 0.01 },
+    { x: 0.56, y: leafY, z: 0.02 },
+  ].map((v) => projectPt(rotate3D(v, ax, ay)));
 
-  const pScanTarget = scanTargetCorners.map((v) => projectPt(rotate3D(v, ax, ay)));
-  const pDroneSensor = projectPt(transformDronePt({ x: 0, y: 0.07, z: 0 }));
+  // Scanning beam cone from SPECIM IQ lens onto wheat leaf
+  const scanX = -0.45 + scanProgress * 0.9;
+  const scanHalfW = cycle >= 0.18 && cycle <= 0.34 ? 0.14 : 0.32;
+  const beamTarget3D: Vec3[] = [
+    { x: scanX - scanHalfW, y: leafY, z: -0.22 },
+    { x: scanX + scanHalfW, y: leafY, z: -0.22 },
+    { x: scanX + scanHalfW, y: leafY, z: 0.22 },
+    { x: scanX - scanHalfW, y: leafY, z: 0.22 },
+  ];
+  const pBeamTarget = beamTarget3D.map((v) => projectPt(rotate3D(v, ax, ay)));
 
-  // Build depth-sorted spectral planes with mini heatmap / crop row tiles
-  const spectralLayers = BAND_PLANES.map((band) => {
-    const corners = [
-      { x: band.xMin, y: band.y, z: band.zMin },
-      { x: band.xMax, y: band.y, z: band.zMin },
-      { x: band.xMax, y: band.y, z: band.zMax },
-      { x: band.xMin, y: band.y, z: band.zMax },
-    ].map((v) => rotate3D(v, ax, ay));
+  // --- Depth-sorted SPECTRAL Lab Band Layers emerging from the leaf ---
+  const spectralLayers = BAND_PLANES.map((band, idx) => {
+    const startT = 0.34 + idx * 0.032;
+    const endT = startT + 0.12;
+    const emerge = smoothstep(startT, endT, cycle) * bandsFadeOut;
+    const floatOffset =
+      cycle >= 0.5 && cycle < 0.68
+        ? 0.012 * Math.sin(t * Math.PI * 4 + idx * 0.8)
+        : 0;
+    const curY = leafY + (band.targetY - leafY) * emerge + floatOffset;
 
-    const avgZ = corners.reduce((s, c) => s + c.z, 0) / 4;
-    const pCorners = corners.map((c) => projectPt(c));
+    const half = 0.58;
+    const corners3D: Vec3[] = [
+      { x: -half, y: curY, z: -half },
+      { x: half, y: curY, z: -half },
+      { x: half, y: curY, z: half },
+      { x: -half, y: curY, z: half },
+    ];
+    const tCorners = corners3D.map((v) => rotate3D(v, ax, ay));
+    const pCorners = tCorners.map((v) => projectPt(v));
+    const avgZ = tCorners.reduce((s, v) => s + v.z, 0) / 4;
 
-    // Sub-cells for authentic spectral/crop-row look
-    const rows = band.id === "base" ? 6 : 4;
-    const cols = band.id === "base" ? 6 : 4;
-    const tiles: { pts: string; color: string; opacity: number }[] = [];
-
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const u0 = c / cols;
-        const u1 = (c + 1) / cols;
-        const v0 = r / rows;
-        const v1 = (r + 1) / rows;
-        const quad = bilerpQuad(
-          band.xMin,
-          band.xMax,
-          band.zMin,
-          band.zMax,
-          band.y,
-          u0,
-          u1,
-          v0,
-          v1
-        ).map((pt) => projectPt(rotate3D(pt, ax, ay)));
-
-        const color =
-          band.id === "base"
-            ? r % 2 === 0
-              ? band.palette[1]
-              : band.palette[2]
-            : band.palette[(r * 3 + c * 5) % band.palette.length];
-
-        tiles.push({
-          pts: toPointsStr(quad),
-          color,
-          opacity: band.id === "base" ? (r % 2 === 0 ? 0.85 : 0.45) : 0.68,
-        });
-      }
-    }
-
-    // Label anchor on the front-most corner
+    // Rightmost corner for floating wavelength label
     const labelPt = pCorners.reduce((best, cur) =>
-      cur.y > best.y ? cur : best
+      cur.x > best.x ? cur : best
     );
 
     return {
       ...band,
+      emerge,
       avgZ,
-      outlinePts: toPointsStr(pCorners),
-      tiles,
+      pts: toPointsStr(pCorners),
       labelPt,
     };
   }).sort((a, b) => a.avgZ - b.avgZ);
 
+  // --- 3D SPECTRAL Lab Reflectance Curve (400 nm -> 1000 nm) with X/Y Axes ---
+  // Appears AFTER the SPECTRAL Lab band layers fade out
+  const curveProgress = smoothstep(0.68, 0.78, cycle) * loopFade;
+  const curveSamples: Array<{ x: number; r: number }> = [
+    { x: -0.54, r: 0.05 }, // 400 nm
+    { x: -0.42, r: 0.08 }, // 450 nm (Blue)
+    { x: -0.26, r: 0.28 }, // 550 nm (Green peak)
+    { x: -0.06, r: 0.11 }, // 660 nm (Red dip)
+    { x: 0.08, r: 0.42 },  // 720 nm (Red Edge)
+    { x: 0.30, r: 0.82 },  // 850 nm (NIR plateau)
+    { x: 0.54, r: 0.76 },  // 1000 nm
+  ];
+  const curveBaseY = 0.54;
+  const curveHeight = 0.92;
+  const curveZ = 0.62;
+  const pCurve = curveSamples.map((pt) =>
+    projectPt(
+      rotate3D(
+        {
+          x: pt.x,
+          y: curveBaseY - pt.r * curveHeight * curveProgress,
+          z: curveZ,
+        },
+        ax,
+        ay
+      )
+    )
+  );
+  const pAxisOrigin = projectPt(rotate3D({ x: -0.56, y: curveBaseY, z: curveZ }, ax, ay));
+  const pAxisXEnd = projectPt(rotate3D({ x: 0.58, y: curveBaseY, z: curveZ }, ax, ay));
+  const pAxisYEnd = projectPt(
+    rotate3D({ x: -0.56, y: curveBaseY - curveHeight, z: curveZ }, ax, ay)
+  );
+  const xTicks = [
+    { label: "400", x: -0.54 },
+    { label: "700", x: 0.02 },
+    { label: "1000 nm", x: 0.54 },
+  ].map((tk) => ({
+    label: tk.label,
+    pt: projectPt(rotate3D({ x: tk.x, y: curveBaseY + 0.04, z: curveZ }, ax, ay)),
+  }));
+
+  const stageStatus =
+    cycle < 0.18
+      ? "INITIALIZING"
+      : cycle < 0.34
+        ? "CAPTURING"
+        : cycle < 0.68
+          ? "EXTRACTING BANDS"
+          : "SPECTRAL Lab SIGNATURE";
+
   return (
-    <div className="relative flex w-full items-center justify-center">
+    <div className="relative flex w-full flex-col items-center justify-center">
       <svg
         viewBox="0 0 460 460"
-        className="h-auto w-full max-w-[340px] cursor-grab select-none active:cursor-grabbing sm:max-w-[400px] lg:max-w-[440px]"
+        className="mx-auto aspect-square h-auto w-full max-w-[300px] cursor-grab select-none active:cursor-grabbing sm:max-w-[380px] lg:max-w-[420px]"
         role="img"
-        aria-label="3D Hyperspectral Imaging Cube with Flying Agricultural Drone"
+        aria-label="3D SPECIM IQ Hyperspectral Camera capturing SPECTRAL Lab bands from a wheat leaf inside a transparent cube"
         onMouseEnter={() => {
           hoveredRef.current = true;
         }}
         onMouseMove={handleMouseMove}
         onMouseLeave={() => {
           hoveredRef.current = false;
-          pointerTarget.current = { ax: -0.44, speedY: 0.006 };
+          pointerTarget.current = { ax: -0.44, speedY: 0.005 };
         }}
       >
         <defs>
           <filter id="neon-glow" x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="2.5" result="blur" />
+            <feGaussianBlur stdDeviation="2.2" result="blur" />
             <feMerge>
               <feMergeNode in="blur" />
               <feMergeNode in="SourceGraphic" />
             </feMerge>
           </filter>
-          <linearGradient id="scan-beam" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.45" />
+          <linearGradient id="specim-beam" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.55" />
             <stop offset="100%" stopColor="#22d3ee" stopOpacity="0.06" />
           </linearGradient>
         </defs>
@@ -407,7 +406,7 @@ export function RotatingCube() {
             />
           ))}
 
-        {/* Back glass faces (very subtle, transparent background) */}
+        {/* Back glass faces */}
         {glassFaces
           .filter((f) => f.avgZ <= 0)
           .map((f, i) => (
@@ -419,54 +418,184 @@ export function RotatingCube() {
             />
           ))}
 
-        {/* Drone scanning beam cone projecting onto the base crop field */}
-        {pScanTarget.map((corner, i) => {
-          const next = pScanTarget[(i + 1) % 4];
-          return (
-            <polygon
-              key={`beam-${i}`}
-              points={`${pDroneSensor.x.toFixed(1)},${pDroneSensor.y.toFixed(1)} ${corner.x.toFixed(1)},${corner.y.toFixed(1)} ${next.x.toFixed(1)},${next.y.toFixed(1)}`}
-              fill="url(#scan-beam)"
-            />
-          );
-        })}
-        <polygon
-          points={toPointsStr(pScanTarget)}
-          fill="#22d3ee"
-          fillOpacity="0.18"
-          stroke="#38bdf8"
-          strokeWidth="1.2"
-          strokeDasharray="4 3"
-        />
+        {/* Wheat Leaf / Plant Sample at bottom of cube */}
+        <g>
+          <polygon
+            points={toPointsStr(pLeaf)}
+            fill="#16a34a"
+            fillOpacity="0.88"
+            stroke="#4ade80"
+            strokeWidth="1.4"
+          />
+          <polyline
+            points={toPointsStr(leafMidrib)}
+            fill="none"
+            stroke="#bbf7d0"
+            strokeWidth="1.2"
+            strokeOpacity="0.85"
+          />
+        </g>
 
-        {/* Depth-sorted internal spectral band planes */}
-        {spectralLayers.map((layer) => (
-          <g key={layer.id}>
-            {layer.tiles.map((tile, idx) => (
-              <polygon
-                key={idx}
-                points={tile.pts}
-                fill={tile.color}
-                fillOpacity={tile.opacity}
-              />
-            ))}
+        {/* Optical Scanning Beam from SPECIM IQ lens to Wheat Leaf */}
+        {beamIntensity > 0.02 && (
+          <g opacity={r2(beamIntensity)}>
+            {pBeamTarget.map((corner, i) => {
+              const next = pBeamTarget[(i + 1) % 4];
+              return (
+                <polygon
+                  key={`beam-${i}`}
+                  points={`${lensCenter.x.toFixed(1)},${lensCenter.y.toFixed(1)} ${corner.x.toFixed(1)},${corner.y.toFixed(1)} ${next.x.toFixed(1)},${next.y.toFixed(1)}`}
+                  fill="url(#specim-beam)"
+                />
+              );
+            })}
             <polygon
-              points={layer.outlinePts}
-              fill="none"
-              stroke={layer.stroke}
-              strokeWidth="1.6"
-              filter="url(#neon-glow)"
+              points={toPointsStr(pBeamTarget)}
+              fill="#22d3ee"
+              fillOpacity="0.22"
+              stroke="#38bdf8"
+              strokeWidth="1.2"
+              strokeDasharray="3 3"
+            />
+          </g>
+        )}
+
+        {/* Emerging 3D Hyperspectral Band Layers */}
+        {spectralLayers.map(
+          (layer) =>
+            layer.emerge > 0.02 && (
+              <g key={layer.id} opacity={r2(layer.emerge)}>
+                <polygon
+                  points={layer.pts}
+                  fill={layer.fill}
+                  fillOpacity="0.24"
+                  stroke={layer.stroke}
+                  strokeWidth="1.5"
+                  filter="url(#neon-glow)"
+                />
+                {layer.emerge > 0.65 && (
+                  <text
+                    x={r2(layer.labelPt.x + 8)}
+                    y={r2(layer.labelPt.y + 3)}
+                    textAnchor="start"
+                    className="fill-slate-700 font-mono text-[8px] font-semibold dark:fill-slate-200"
+                  >
+                    {layer.label}
+                  </text>
+                )}
+              </g>
+            )
+        )}
+
+        {/* 3D SPECTRAL Lab Reflectance Curve (400 - 1000 nm) with X/Y Axes */}
+        {curveProgress > 0.04 && (
+          <g opacity={r2(curveProgress)}>
+            {/* X-axis (Wavelength: 400 - 1000 nm) & Y-axis (Reflectance %) */}
+            <line
+              x1={pAxisOrigin.x}
+              y1={pAxisOrigin.y}
+              x2={pAxisXEnd.x}
+              y2={pAxisXEnd.y}
+              stroke="#64748b"
+              strokeWidth="1.2"
+            />
+            <line
+              x1={pAxisOrigin.x}
+              y1={pAxisOrigin.y}
+              x2={pAxisYEnd.x}
+              y2={pAxisYEnd.y}
+              stroke="#64748b"
+              strokeWidth="1.2"
             />
             <text
-              x={layer.labelPt.x}
-              y={Math.round((layer.labelPt.y + 12) * 100) / 100}
+              x={r2(pAxisYEnd.x - 4)}
+              y={r2(pAxisYEnd.y - 5)}
               textAnchor="middle"
-              className="fill-slate-700 text-[8.5px] font-bold tracking-wider dark:fill-slate-200"
+              className="fill-slate-500 font-mono text-[7.5px] dark:fill-slate-400"
             >
-              {layer.label}
+              R(%)
             </text>
+            {xTicks.map((tk) => (
+              <text
+                key={tk.label}
+                x={tk.pt.x}
+                y={r2(tk.pt.y + 8)}
+                textAnchor="middle"
+                className="fill-slate-500 font-mono text-[7.5px] dark:fill-slate-400"
+              >
+                {tk.label}
+              </text>
+            ))}
+
+            <polyline
+              points={toPointsStr(pCurve)}
+              fill="none"
+              stroke="#38bdf8"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              filter="url(#neon-glow)"
+            />
+            {pCurve.map((pt, idx) => (
+              <circle
+                key={`cp-${idx}`}
+                cx={pt.x}
+                cy={pt.y}
+                r="2.6"
+                fill="#e0f2fe"
+                stroke="#0284c7"
+                strokeWidth="1.2"
+              />
+            ))}
           </g>
-        ))}
+        )}
+
+        {/* SPECIM IQ Handheld Hyperspectral Camera (INSIDE upper cube) */}
+        <g>
+          {bodyFaces.map((f, i) => (
+            <polygon
+              key={`cam-${i}`}
+              points={f.pts}
+              fill={f.shade}
+              stroke="#38bdf8"
+              strokeOpacity="0.55"
+              strokeWidth="1"
+            />
+          ))}
+          {/* Downward optical lens barrel & blue optical glow */}
+          <line
+            x1={lensBase.x}
+            y1={lensBase.y}
+            x2={lensCenter.x}
+            y2={lensCenter.y}
+            stroke="#0f172a"
+            strokeWidth="10"
+            strokeLinecap="round"
+          />
+          <circle
+            cx={lensCenter.x}
+            cy={lensCenter.y}
+            r={r2(6.5 + shutterPulse * 3)}
+            fill="#0ea5e9"
+            fillOpacity={r2(0.28 + shutterPulse * 0.45)}
+            stroke="#38bdf8"
+            strokeWidth="1.5"
+            filter="url(#neon-glow)"
+          />
+          <circle
+            cx={lensCenter.x}
+            cy={lensCenter.y}
+            r="3"
+            fill="#e0f2fe"
+          />
+          {/* Camera status LED */}
+          <circle
+            cx={statusLed.x}
+            cy={statusLed.y}
+            r="2.4"
+            fill={cycle < 0.42 ? "#22d3ee" : "#34d399"}
+          />
+        </g>
 
         {/* Front glass faces */}
         {glassFaces
@@ -497,69 +626,13 @@ export function RotatingCube() {
               filter="url(#neon-glow)"
             />
           ))}
-
-        {/* Flying Hyperspectral Drone on top of the cube */}
-        <g>
-          {/* Quadcopter arms */}
-          {rotors.map((r, i) => (
-            <line
-              key={`arm-${i}`}
-              x1={pDroneCenter.x}
-              y1={pDroneCenter.y}
-              x2={r.pPos.x}
-              y2={r.pPos.y}
-              stroke="#1e293b"
-              strokeWidth="3"
-              strokeLinecap="round"
-            />
-          ))}
-
-          {/* Drone central fuselage & hyperspectral sensor */}
-          <ellipse
-            cx={pDroneCenter.x}
-            cy={pDroneCenter.y}
-            rx="14"
-            ry="8"
-            fill="#0f172a"
-            stroke="#38bdf8"
-            strokeWidth="1.6"
-          />
-          <circle
-            cx={pDroneSensor.x}
-            cy={pDroneSensor.y}
-            r="4.2"
-            fill="#22d3ee"
-            filter="url(#neon-glow)"
-          />
-
-          {/* 4 Spinning Propellers & Rotor Hubs */}
-          {rotors.map((r, i) => (
-            <g key={`rotor-${i}`}>
-              <ellipse
-                cx={r.pPos.x}
-                cy={r.pPos.y}
-                rx="13"
-                ry="5"
-                fill="#38bdf8"
-                fillOpacity="0.18"
-                stroke="#38bdf8"
-                strokeOpacity="0.6"
-                strokeWidth="1"
-              />
-              <line
-                x1={r.b1.x}
-                y1={r.b1.y}
-                x2={r.b2.x}
-                y2={r.b2.y}
-                stroke="#0ea5e9"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-              <circle cx={r.pPos.x} cy={r.pPos.y} r="2.8" fill="#0f172a" />
-            </g>
-          ))}
-        </g>
       </svg>
+
+      {/* Subtle scientific acquisition status caption */}
+      <div className="mt-1 flex items-center gap-2 font-mono text-[11px] tracking-wider text-slate-500 dark:text-slate-400">
+        <span className="h-1.5 w-1.5 rounded-full bg-sky-500" />
+        <span>SPECIM IQ · {stageStatus}</span>
+      </div>
     </div>
   );
 }

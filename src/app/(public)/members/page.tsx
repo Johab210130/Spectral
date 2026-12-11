@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 export const metadata: Metadata = {
   title: "Members",
   description:
-    "Founder & Principal Investigator, Current Research Assistants, and Alumni of SPECTRA Lab.",
+    "Leadership, Current Research Assistants, and Alumni of SPECTRAL Lab.",
 };
 
 export default async function MembersPage() {
@@ -29,19 +29,24 @@ export default async function MembersPage() {
           Members
         </h1>
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-          Founder & Principal Investigator, Current Research Assistants, and Alumni of SPECTRA Lab.
+          Founder &amp; Director, Additional Director, Current Research Assistants, and Alumni of SPECTRAL Lab.
         </p>
       </div>
 
-      {/* 1. Founder & Principal Investigator */}
+      {/* 1. Leadership */}
       {founders.length > 0 && (
         <section className="mt-10">
           <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100">
-            Founder & Principal Investigator
+            Leadership
           </h2>
           <div className="mt-6 space-y-8">
-            {founders.map((person) => (
-              <Card key={person.id} className="overflow-hidden">
+            {founders.map((person, idx) => (
+              <Card
+                key={person.id}
+                className={`overflow-hidden transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-sky-500/50 hover:shadow-md ${
+                  idx === 0 ? "border-l-4 border-l-sky-600 dark:border-l-sky-400" : ""
+                }`}
+              >
                 <div className="grid md:grid-cols-12">
                   {person.photoUrl && (
                     <Link
@@ -82,7 +87,8 @@ export default async function MembersPage() {
                       </div>
                     )}
 
-                    <div className="mt-7 flex w-full flex-wrap items-center justify-between gap-4">
+                    {person.id === "person-pi" && (
+                      <div className="mt-7 flex w-full flex-wrap items-center justify-between gap-4">
                       <a
                         href="https://www.linkedin.com/in/md-toukir-ahmed-phd"
                         target="_blank"
@@ -156,6 +162,7 @@ export default async function MembersPage() {
                         <span className="text-lg font-bold leading-none">iD</span>
                       </a>
                     </div>
+                    )}
                   </div>
                 </div>
               </Card>
@@ -176,10 +183,14 @@ export default async function MembersPage() {
         ) : (
           <div className="mt-6 grid gap-8 md:grid-cols-2">
             {currentRAs.map((person) => (
-              <Link key={person.id} href={`/people/${person.slug}`} className="group">
-                <Card className="h-full overflow-hidden transition-colors group-hover:border-sky-500/60">
+              <Link
+                key={person.id}
+                href={`/people/${person.slug}`}
+                className="group rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600"
+              >
+                <Card className="h-full overflow-hidden transition-all duration-300 ease-out group-hover:-translate-y-0.5 group-hover:border-sky-500/50 group-hover:shadow-md">
                   {person.photoUrl && (
-                    <div className="relative h-80 w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
+                    <div className="relative h-96 w-full overflow-hidden bg-slate-100 sm:h-[420px] dark:bg-slate-800">
                       <Image
                         src={person.photoUrl}
                         alt={person.fullName}
@@ -233,8 +244,12 @@ export default async function MembersPage() {
         ) : (
           <div className="mt-5 grid gap-6 md:grid-cols-2">
             {alumni.map((person) => (
-              <Link key={person.id} href={`/people/${person.slug}`} className="group">
-                <Card className="h-full transition-colors group-hover:border-sky-500/60">
+              <Link
+                key={person.id}
+                href={`/people/${person.slug}`}
+                className="group rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600"
+              >
+                <Card className="h-full transition-all duration-300 ease-out group-hover:-translate-y-0.5 group-hover:border-sky-500/50 group-hover:shadow-sm">
                   <CardHeader>
                     <CardTitle className="text-base group-hover:text-sky-700 dark:group-hover:text-sky-400">
                       {person.fullName}

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 export const metadata: Metadata = {
   title: "Search",
   description:
-    "Search across people, publications, research areas, projects, resources, and news at SPECTRA Lab.",
+    "Search across people, publications, research areas, projects, resources, and news at SPECTRAL Lab.",
 };
 
 export default async function SearchPage({

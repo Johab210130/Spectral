@@ -15,7 +15,7 @@ const NOW = "2026-01-15T00:00:00.000Z";
 export const initialSiteSettings: SiteSettings = {
   labFullName:
     "Spectroscopic Perception & Explainable Computer-Vision for Transdisciplinary Research using Artificial Intelligence Lab",
-  labShortName: "SPECTRA Lab",
+  labShortName: "SPECTRAL Lab",
   department: "Department of Computer Science and Engineering (CSE)",
   university: "Pabna University of Science and Technology (PUST)",
   location: "Pabna, Bangladesh",
@@ -38,7 +38,7 @@ export const initialSiteSettings: SiteSettings = {
 
 export const initialAboutContent: AboutContent = {
   overview:
-    "[PLACEHOLDER] The Spectroscopic Perception & Explainable Computer-Vision for Transdisciplinary Research using Artificial Intelligence Lab (SPECTRA Lab) is an academic research laboratory in the Department of Computer Science and Engineering at Pabna University of Science and Technology (PUST). Replace this overview with the laboratory's official introduction.",
+    "[PLACEHOLDER] The Spectroscopic Perception & Explainable Computer-Vision for Transdisciplinary Research using Artificial Intelligence Lab (SPECTRAL Lab) is an academic research laboratory in the Department of Computer Science and Engineering at Pabna University of Science and Technology (PUST). Replace this overview with the laboratory's official introduction.",
   vision:
     "[PLACEHOLDER] To advance transparent, interpretable, and scientifically grounded artificial intelligence systems for spectroscopic sensing, computer vision, and transdisciplinary applications.",
   mission:
@@ -46,15 +46,15 @@ export const initialAboutContent: AboutContent = {
   researchPhilosophy:
     "[PLACEHOLDER] We emphasize reproducibility, physical interpretability, and open scientific methodology—combining domain knowledge in spectroscopy and optics with modern machine learning.",
   researchMethodology:
-    "[PLACEHOLDER] Our research integrates spectral data acquisition, mathematical modeling, deep representation learning, and post-hoc as well asante-hoc explainability frameworks.",
+    "[PLACEHOLDER] Our research integrates SPECTRAL Lab data acquisition, mathematical modeling, deep representation learning, and post-hoc as well asante-hoc explainability frameworks.",
   interdisciplinaryApproach:
-    "[PLACEHOLDER] SPECTRA Lab bridges Computer Science and Engineering with agricultural sciences, environmental monitoring, remote sensing, and biomedical/material spectroscopy.",
+    "[PLACEHOLDER] SPECTRAL Lab bridges Computer Science and Engineering with agricultural sciences, environmental monitoring, remote sensing, and biomedical/material spectroscopy.",
   institutionalAffiliation:
     "Department of Computer Science and Engineering (CSE), Pabna University of Science and Technology (PUST), Pabna, Bangladesh.",
   labHistory:
     "[PLACEHOLDER] Laboratory history and founding milestones will be added here by the administrator.",
   infrastructure:
-    "[PLACEHOLDER] Details of computing clusters, spectral imaging equipment, and laboratory facilities will be updated by the administrator.",
+    "[PLACEHOLDER] Details of computing clusters, SPECTRAL Lab imaging equipment, and laboratory facilities will be updated by the administrator.",
   updatedAt: NOW,
 };
 
@@ -64,13 +64,13 @@ export const initialResearchAreas: ResearchArea[] = [
     title: "Hyperspectral Imaging",
     slug: "hyperspectral-imaging",
     shortDescription:
-      "Acquisition, dimensionality reduction, and spatial-spectral analysis of high-dimensional hyperspectral data cubes.",
+      "Acquisition, dimensionality reduction, and spatial-SPECTRAL Lab analysis of high-dimensional hyperspectral data cubes.",
     description:
-      "Research on hyperspectral image reconstruction, band selection, unmixing, and spatial-spectral feature extraction for scientific and industrial sensing.",
+      "Research on hyperspectral image reconstruction, band selection, unmixing, and spatial-SPECTRAL Lab feature extraction for scientific and industrial sensing.",
     objectives: [
-      "Develop efficient spatial-spectral representation models",
+      "Develop efficient spatial-SPECTRAL Lab representation models",
       "Investigate noise-robust hyperspectral unmixing and band selection",
-      "Enable real-time spectral imaging pipelines",
+      "Enable real-time SPECTRAL Lab imaging pipelines",
     ],
     relatedProjectIds: ["proj-1"],
     relatedPublicationIds: ["pub-1"],
@@ -90,7 +90,7 @@ export const initialResearchAreas: ResearchArea[] = [
     description:
       "Bridging physical spectroscopy with machine perception to infer material, chemical, and biological properties non-destructively.",
     objectives: [
-      "Model non-linear spectral responses using physics-informed learning",
+      "Model non-linear SPECTRAL Lab responses using physics-informed learning",
       "Design calibration-transferable spectroscopic models",
     ],
     relatedProjectIds: ["proj-1"],
@@ -112,7 +112,7 @@ export const initialResearchAreas: ResearchArea[] = [
       "Advancing core computer vision algorithms tailored to scientific, medical, and environmental imaging modalities.",
     objectives: [
       "Build robust detection and segmentation architectures",
-      "Explore multimodal fusion across RGB, thermal, and spectral bands",
+      "Explore multimodal fusion across RGB, thermal, and SPECTRAL Lab bands",
     ],
     relatedProjectIds: ["proj-2"],
     relatedPublicationIds: ["pub-2"],
@@ -196,7 +196,7 @@ export const initialResearchAreas: ResearchArea[] = [
       "Applying spectroscopy, computer vision, and explainable AI to address regional and global challenges in agriculture and environmental science.",
     objectives: [
       "Non-destructive crop stress and quality assessment",
-      "Soil and water quality estimation via spectral sensing",
+      "Soil and water quality estimation via SPECTRAL Lab sensing",
     ],
     relatedProjectIds: ["proj-1"],
     relatedPublicationIds: [],
@@ -215,12 +215,12 @@ export const initialPeople: Person[] = [
     fullName: "Dr. Md. Toukir Ahmed",
     slug: "dr-md-toukir-ahmed",
     photoUrl: "/images/toukir sir.jpg",
-    designation: "Founder & Principal Investigator",
+    designation: "Founder & Director",
     academicPosition:
       "Associate Professor, Department of CSE, Pabna University of Science and Technology (PUST)",
     category: "founder_pi",
     biography:
-      "Dr. Md. Toukir Ahmed is an Associate Professor in the Department of Computer Science and Engineering at Pabna University of Science and Technology (PUST) since May 17, 2025, and the Founder & Principal Investigator of SPECTRA Lab. He earned his Ph.D. with a Data Science & Engineering concentration from the Department of Agricultural and Biological Engineering (ABE) at the University of Illinois Urbana-Champaign (UIUC), USA (2021–2025, CGPA: 4.00/4.00), and his B.Sc. in CSE from Bangladesh University of Engineering and Technology (BUET) (2012–2017, CGPA: 3.67/4.00). Previously, he served as a Graduate Research Assistant at UIUC (IOSNEL Lab), conducting research on ML-based spectral data analysis, hyperspectral image reconstruction, and spectroscopic software design, and received the Ben and Georgeann Jones Graduate Student Award for Research Excellence (2025).",
+      "Dr. Md. Toukir Ahmed is an Associate Professor in the Department of Computer Science and Engineering at Pabna University of Science and Technology (PUST) since May 17, 2025, and the Founder & Director of SPECTRAL Lab. He earned his Ph.D. with a Data Science & Engineering concentration from the Department of Agricultural and Biological Engineering (ABE) at the University of Illinois Urbana-Champaign (UIUC), USA (2021–2025, CGPA: 4.00/4.00), and his B.Sc. in CSE from Bangladesh University of Engineering and Technology (BUET) (2012–2017, CGPA: 3.67/4.00). Previously, he served as a Graduate Research Assistant at UIUC (IOSNEL Lab), conducting research on ML-based SPECTRAL Lab data analysis, hyperspectral image reconstruction, and spectroscopic software design, and received the Ben and Georgeann Jones Graduate Student Award for Research Excellence (2025).",
     researchInterests: [
       "Machine Learning",
       "Deep Learning",
@@ -248,6 +248,40 @@ export const initialPeople: Person[] = [
     updatedAt: NOW,
   },
   {
+    id: "person-additional-director",
+    fullName: "S. M. Hasan Sazzad Iqbal",
+    slug: "s-m-hasan-sazzad-iqbal",
+    photoUrl: "/images/sazzad_iqbal.jpeg",
+    designation: "Additional Director",
+    academicPosition:
+      "Associate Professor, Department of CSE, Pabna University of Science and Technology (PUST)",
+    category: "founder_pi",
+    biography:
+      "S. M. Hasan Sazzad Iqbal is an Associate Professor in the Department of Computer Science and Engineering at Pabna University of Science and Technology (PUST), Bangladesh. He received both his B.Sc. (Hons.) and M.Sc. degrees in Information and Communication Engineering from the University of Rajshahi, Bangladesh. His research interests include machine learning, artificial intelligence, computer vision, image processing, wireless networks, and biomedical data analysis. He has authored numerous research articles published in national and international journals and conferences, with contributions spanning medical image analysis, disease prediction, deep learning, and intelligent computing. In addition to his research activities, he is actively involved in undergraduate teaching and academic supervision, contributing to the advancement of computer science education and applied artificial intelligence research at PUST.",
+    researchInterests: [
+      "Machine Learning",
+      "Artificial Intelligence",
+      "Computer Vision",
+      "Image Processing",
+      "Wireless Networks",
+      "Biomedical Data Analysis",
+    ],
+    education: [
+      "M.Sc. in Information and Communication Engineering, University of Rajshahi, Bangladesh",
+      "B.Sc. (Hons.) in Information and Communication Engineering, University of Rajshahi, Bangladesh",
+    ],
+    joiningDate: "2025-05-17",
+    isEmailPublic: false,
+    publicationIds: [],
+    projectIds: [],
+    displayOrder: 2,
+    featured: true,
+    visible: true,
+    isPlaceholder: false,
+    createdAt: NOW,
+    updatedAt: NOW,
+  },
+  {
     id: "person-ra-1",
     fullName: "Md. Zohurul Islam",
     slug: "md-zohurul-islam",
@@ -256,7 +290,7 @@ export const initialPeople: Person[] = [
     academicPosition: "B.Sc. in CSE, Pabna University of Science and Technology (PUST)",
     category: "current_ra",
     biography:
-      "Md. Zohurul Islam is a Computer Science and Engineering graduate from Pabna University of Science and Technology, Bangladesh. His research interests include Artificial Intelligence, Machine Learning, Computer Vision, Hyperspectral Imaging, Image Reconstruction, and Spectroscopy. He developed an interest in research during his undergraduate studies, focusing on the application of AI and machine learning techniques to real-world challenges in imaging, intelligent systems, and complex data analysis. His work aims to develop innovative computational approaches for extracting meaningful insights from visual and spectral data.",
+      "Md. Zohurul Islam is a Computer Science and Engineering graduate from Pabna University of Science and Technology, Bangladesh. His research interests include Artificial Intelligence, Machine Learning, Computer Vision, Hyperspectral Imaging, Image Reconstruction, and Spectroscopy. He developed an interest in research during his undergraduate studies, focusing on the application of AI and machine learning techniques to real-world challenges in imaging, intelligent systems, and complex data analysis. His work aims to develop innovative computational approaches for extracting meaningful insights from visual and SPECTRAL Lab data.",
     researchInterests: [
       "Artificial Intelligence",
       "Machine Learning",
@@ -286,7 +320,7 @@ export const initialPeople: Person[] = [
     academicPosition: "B.Sc. in CSE, Pabna University of Science and Technology (PUST)",
     category: "current_ra",
     biography:
-      "Johab is a Computer Science and Engineering graduate from Pabna University of Science and Technology, Bangladesh. His research interests include Artificial Intelligence, Machine Learning, Computer Vision, Hyperspectral Imaging, Image Reconstruction, and Spectroscopy. He developed an interest in research during his undergraduate studies, focusing on the application of AI and machine learning techniques to real-world challenges in imaging, intelligent systems, and complex data analysis. His work aims to develop innovative computational approaches for extracting meaningful insights from visual and spectral data.",
+      "Johab is a Computer Science and Engineering graduate from Pabna University of Science and Technology, Bangladesh. His research interests include Artificial Intelligence, Machine Learning, Computer Vision, Hyperspectral Imaging, Image Reconstruction, and Spectroscopy. He developed an interest in research during his undergraduate studies, focusing on the application of AI and machine learning techniques to real-world challenges in imaging, intelligent systems, and complex data analysis. His work aims to develop innovative computational approaches for extracting meaningful insights from visual and SPECTRAL Lab data.",
     researchInterests: [
       "Artificial Intelligence",
       "Machine Learning",
@@ -313,7 +347,7 @@ export const initialPublications: Publication[] = [
   {
     id: "pub-1",
     title:
-      "[DEMO / PLACEHOLDER] Explainable Spatial-Spectral Representation Learning for Hyperspectral Perception",
+      "[DEMO / PLACEHOLDER] Explainable Spatial-SPECTRAL Lab Representation Learning for Hyperspectral Perception",
     slug: "demo-explainable-spatial-spectral-representation",
     authors: [
       {
@@ -327,7 +361,7 @@ export const initialPublications: Publication[] = [
     ],
     year: 2026,
     type: "journal",
-    venue: "[DEMO] Sample Journal of Spectral & Vision Research",
+    venue: "[DEMO] Sample Journal of SPECTRAL Lab & Vision Research",
     volume: "1",
     issue: "1",
     pages: "1-12",
@@ -421,7 +455,7 @@ export const initialResources: Resource[] = [
     researchAreaId: "ra-5",
     researchAreaTitle: "Explainable AI",
     license: "MIT",
-    authors: ["SPECTRA Lab"],
+    authors: ["SPECTRAL Lab"],
     datePublished: "2026-01-05",
     isPlaceholder: true,
     createdAt: NOW,
@@ -432,15 +466,15 @@ export const initialResources: Resource[] = [
 export const initialNews: NewsItem[] = [
   {
     id: "news-1",
-    title: "[DEMO / PLACEHOLDER] SPECTRA Lab Website & Research Portal Launched",
+    title: "[DEMO / PLACEHOLDER] SPECTRAL Lab Website & Research Portal Launched",
     slug: "demo-spectra-lab-portal-launched",
     excerpt:
-      "[DEMO / PLACEHOLDER] Welcome to the official research portal of SPECTRA Lab at the Department of CSE, Pabna University of Science and Technology.",
+      "[DEMO / PLACEHOLDER] Welcome to the official research portal of SPECTRAL Lab at the Department of CSE, Pabna University of Science and Technology.",
     content:
       "[DEMO / PLACEHOLDER] This is a sample announcement. Administrators can publish news, conference updates, workshops, and lab events from the Admin Dashboard.",
     category: "announcements",
     publicationDate: "2026-01-15",
-    author: "SPECTRA Lab",
+    author: "SPECTRAL Lab",
     relatedPersonIds: ["person-pi"],
     relatedProjectIds: ["proj-1"],
     featured: true,

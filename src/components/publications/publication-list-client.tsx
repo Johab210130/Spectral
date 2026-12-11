@@ -2,12 +2,14 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Check, Copy, ExternalLink, FileText, ChevronDown, ChevronUp } from "lucide-react";
+import { Check, Copy, ExternalLink, FileText, ChevronDown, ChevronUp, ArrowRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Pagination } from "@/components/ui/pagination";
+import { AnimatedCounter } from "@/components/ui/motion";
+import { FilterTabs } from "@/components/ui/filter-tabs";
 import {
   PUBLICATION_TYPE_LABELS,
   type Publication,
@@ -51,6 +53,7 @@ export function PublicationListClient({
   researchAreas: ResearchArea[];
 }) {
   const [query, setQuery] = React.useState("");
+  const [quartileTab, setQuartileTab] = React.useState("all");
   const [yearFilter, setYearFilter] = React.useState("all");
   const [typeFilter, setTypeFilter] = React.useState("all");
   const [areaFilter, setAreaFilter] = React.useState("all");
@@ -61,6 +64,15 @@ export function PublicationListClient({
 
   const pageSize = 8;
 
+  const stats = React.useMemo(() => {
+    const q1 = publications.filter((p) => p.quartile === "Q1").length;
+    const q2 = publications.filter((p) => p.quartile === "Q2").length;
+    const q3 = publications.filter((p) => p.quartile === "Q3").length;
+    const q4 = publications.filter((p) => p.quartile === "Q4").length;
+    const conf = publications.filter((p) => p.type === "conference").length;
+    return { total: publications.length, q1, q2, q3, q4, conf };
+  }, [publications]);
+
   const years = React.useMemo(() => {
     const set = new Set(publications.map((p) => p.year));
     return Array.from(set).sort((a, b) => b - a);
@@ -68,8 +80,11 @@ export function PublicationListClient({
 
   const filtered = React.useMemo(() => {
     const q = query.trim().toLowerCase();
-    return publications
+      return publications
       .filter((pub) => {
+        if (quartileTab === "journal" && pub.type !== "journal") return false;
+        if (quartileTab === "conference" && pub.type !== "conference") return false;
+        if (["Q1", "Q2", "Q3", "Q4"].includes(quartileTab) && pub.quartile !== quartileTab) return false;
         if (yearFilter !== "all" && pub.year !== Number(yearFilter)) return false;
         if (typeFilter !== "all" && pub.type !== typeFilter) return false;
         if (areaFilter !== "all" && pub.researchAreaId !== areaFilter) return false;
@@ -84,14 +99,14 @@ export function PublicationListClient({
       .sort((a, b) =>
         sortOrder === "newest" ? b.year - a.year : a.year - b.year
       );
-  }, [publications, query, yearFilter, typeFilter, areaFilter, sortOrder]);
+  }, [publications, query, quartileTab, yearFilter, typeFilter, areaFilter, sortOrder]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const paginated = filtered.slice((page - 1) * pageSize, page * pageSize);
 
   React.useEffect(() => {
     setPage(1);
-  }, [query, yearFilter, typeFilter, areaFilter, sortOrder]);
+  }, [query, quartileTab, yearFilter, typeFilter, areaFilter, sortOrder]);
 
   const handleCopyBibtex = async (pub: Publication) => {
     const bib = buildBibtex(pub);
@@ -100,8 +115,83 @@ export function PublicationListClient({
     setTimeout(() => setCopiedId(null), 2000);
   };
 
+  const quartileStyles: Record<string, string> = {
+    Q1: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300",
+    Q2: "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300",
+    Q3: "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300",
+    Q4: "border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-800 dark:bg-violet-950/60 dark:text-violet-300",
+  };
+
   return (
     <div>
+      {/* Animated Publication Statistics Bar (matching Homepage) */}
+      <div className="mb-8 grid grid-cols-2 divide-x divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-white sm:grid-cols-3 lg:grid-cols-6 lg:divide-y-0 dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900/70">
+        {[
+          { label: "Total Publications", value: stats.total, accent: "text-slate-900 dark:text-slate-100" },
+          { label: "Q1 Publications", value: stats.q1, accent: "text-emerald-700 dark:text-emerald-400" },
+          { label: "Q2 Publications", value: stats.q2, accent: "text-blue-700 dark:text-blue-400" },
+          { label: "Q3 Publications", value: stats.q3, accent: "text-amber-700 dark:text-amber-400" },
+          { label: "Q4 Publications", value: stats.q4, accent: "text-violet-700 dark:text-violet-400" },
+          { label: "Conference Papers", value: stats.conf, accent: "text-sky-700 dark:text-sky-400" },
+        ].map((stat) => (
+          <div key={stat.label} className="px-4 py-5 text-center">
+            <p className={`text-3xl font-bold ${stat.accent}`}>
+              <AnimatedCounter value={stat.value} />
+            </p>
+            <p className="mt-1 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              {stat.label}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      {/* Quartile & Category Tabs */}
+      <FilterTabs
+        className="mb-4"
+        layoutId="publications-quartile-tabs"
+        activeValue={quartileTab}
+        onChange={setQuartileTab}
+        items={[
+          { value: "all", label: "All Publications" },
+          { value: "Q1", label: "Q1" },
+          { value: "Q2", label: "Q2" },
+          { value: "Q3", label: "Q3" },
+          { value: "Q4", label: "Q4" },
+          { value: "journal", label: "Journal Articles" },
+          { value: "conference", label: "Conference Papers" },
+        ]}
+      />
+
+      {/* Dynamic Quartile Distribution Bar */}
+      {stats.q1 + stats.q2 + stats.q3 + stats.q4 > 0 && (
+        <div className="mb-6 rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900/60">
+          <div className="mb-2 flex items-center justify-between text-xs font-medium text-slate-600 dark:text-slate-400">
+            <span>Verified Quartile Distribution</span>
+            <span className="font-mono">
+              Q1: {stats.q1} · Q2: {stats.q2} · Q3: {stats.q3} · Q4: {stats.q4}
+            </span>
+          </div>
+          <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+            {[
+              { count: stats.q1, cls: "bg-emerald-500" },
+              { count: stats.q2, cls: "bg-blue-500" },
+              { count: stats.q3, cls: "bg-amber-500" },
+              { count: stats.q4, cls: "bg-violet-500" },
+            ].map((seg, idx) =>
+              seg.count > 0 ? (
+                <div
+                  key={idx}
+                  style={{
+                    width: `${(seg.count / (stats.q1 + stats.q2 + stats.q3 + stats.q4)) * 100}%`,
+                  }}
+                  className={seg.cls}
+                />
+              ) : null
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Filters */}
       <div className="grid gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-4 sm:grid-cols-2 lg:grid-cols-5 dark:border-slate-800 dark:bg-slate-900/50">
         <Input
@@ -178,13 +268,24 @@ export function PublicationListClient({
             return (
               <article
                 key={pub.id}
-                className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900/60"
+                className="rounded-lg border border-slate-200 bg-white p-5 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-sky-500/50 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/60"
               >
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <Badge variant="teal">{pub.year}</Badge>
                   <Badge variant="outline">
                     {PUBLICATION_TYPE_LABELS[pub.type]}
                   </Badge>
+                  {pub.quartile ? (
+                    <span
+                      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${quartileStyles[pub.quartile]}`}
+                    >
+                      {pub.quartile}
+                    </span>
+                  ) : pub.type === "journal" ? (
+                    <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
+                      Quartile Not Available
+                    </span>
+                  ) : null}
                   {pub.researchAreaTitle && (
                     <Badge variant="slate">{pub.researchAreaTitle}</Badge>
                   )}
@@ -286,6 +387,13 @@ export function PublicationListClient({
                       PDF
                     </a>
                   )}
+
+                  <Link
+                    href={`/publications/${pub.slug}`}
+                    className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-sky-700 hover:underline dark:text-sky-400"
+                  >
+                    Read More <ArrowRight className="h-3 w-3" />
+                  </Link>
                 </div>
 
                 {isExpanded && (
